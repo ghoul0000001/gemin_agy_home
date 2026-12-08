@@ -555,28 +555,83 @@ def setup_autostart():
 def setup_browser():
     step("6. 浏览器隔离（Camoufox，可选）")
 
-    venv = os.path.join(ROOT, "_browser", "venv")
-    if os.path.isdir(venv):
-        skip(f"已存在 {venv}")
-        return True
+    browser_dir = os.path.join(ROOT, "_browser")
+    venv = os.path.join(browser_dir, "venv")
 
     if DRY:
-        say(f"  [演练] 创建 venv 并安装 camoufox + playwright")
+        say(f"  [演练] 创建 venv、安装 camoufox + playwright")
+        say(f"  [演练] 复制 browser/install_from_local.py -> {browser_dir}")
+        say("  [演练] 生成桌面隔离浏览器启动器")
         return True
 
+    os.makedirs(browser_dir, exist_ok=True)
+
+    # 离线安装脚本：浏览器包约 1.3GB，下载容易断流，留一个从本地 zip 安装的口子
+    src_local = os.path.join(REPO, "browser", "install_from_local.py")
+    if os.path.isfile(src_local):
+        shutil.copy2(src_local, os.path.join(browser_dir, "install_from_local.py"))
+        ok("已部署 install_from_local.py（支持从本地 zip 安装浏览器包）")
+
+    if os.path.isdir(venv):
+        skip(f"已存在 {venv}")
+    else:
+        try:
+            subprocess.run([sys.executable, "-m", "venv", venv], check=True)
+            ok("已创建 venv")
+            pip = os.path.join(venv, "Scripts", "pip.exe")
+            subprocess.run([pip, "install", "--upgrade", "pip"], check=True,
+                           capture_output=True)
+            subprocess.run([pip, "install", "camoufox", "playwright"], check=True)
+            ok("已安装 camoufox + playwright")
+        except Exception as e:  # noqa: BLE001
+            fail(f"浏览器环境安装失败：{e}")
+            return False
+
+    say("  接下来下载浏览器内核（约 1.3GB，容易断流）：")
+    say(f"    {os.path.join(venv, 'Scripts', 'python.exe')} -m camoufox fetch")
+    say("  若下载反复失败，自行下载 zip 后：")
+    say(f"    {os.path.join(venv, 'Scripts', 'python.exe')} "
+        f"{os.path.join(browser_dir, 'install_from_local.py')} <zip路径>")
+
+    return _write_browser_launchers(venv)
+
+
+def _write_browser_launchers(venv):
+    """生成桌面隔离浏览器启动器。VBS 必须纯 ASCII。"""
+    desktop = os.path.join(HOME, "Desktop")
+    if not os.path.isdir(desktop):
+        warn("找不到桌面目录，跳过浏览器启动器")
+        return True
+
+    pyw = os.path.join(venv, "Scripts", "pythonw.exe")
+    script = os.path.join(BIN, "gemini-browser.py")
+
+    cur = (
+        "' Gemini isolated browser - current cockpit account\r\n"
+        "' ASCII only - VBScript reads scripts using the system ANSI code page,\r\n"
+        "' so non-ASCII bytes can break the script.\r\n"
+        "Set sh = CreateObject(\"WScript.Shell\")\r\n"
+        f'sh.Run """{pyw}"" ""{script}""", 0, False\r\n'
+    )
+    pick = (
+        "' Gemini isolated browser - pick account\r\n"
+        "' ASCII only - VBScript reads scripts using the system ANSI code page,\r\n"
+        "' so non-ASCII bytes can break the script.\r\n"
+        "Set sh = CreateObject(\"WScript.Shell\")\r\n"
+        "n = InputBox(\"Account number (1-5):\", \"Gemini isolated browser\")\r\n"
+        "If n = \"\" Then WScript.Quit\r\n"
+        f'sh.Run """{pyw}"" ""{script}"" " & n, 0, False\r\n'
+    )
+
     try:
-        subprocess.run([sys.executable, "-m", "venv", venv], check=True)
-        ok("已创建 venv")
-        pip = os.path.join(venv, "Scripts", "pip.exe")
-        subprocess.run([pip, "install", "--upgrade", "pip"], check=True,
-                       capture_output=True)
-        subprocess.run([pip, "install", "camoufox", "playwright"], check=True)
-        ok("已安装 camoufox + playwright")
-        say("  接下来下载浏览器内核（约 1.3GB，可能需要重试）：")
-        say(f"    {os.path.join(venv, 'Scripts', 'python.exe')} -m camoufox fetch")
+        for name, content in (("gemini-browser-current.vbs", cur),
+                              ("gemini-browser-pick.vbs", pick)):
+            with open(os.path.join(desktop, name), "w",
+                      encoding="ascii", newline="") as f:
+                f.write(content)
+        ok("已生成桌面启动器：gemini-browser-current.vbs / gemini-browser-pick.vbs")
     except Exception as e:  # noqa: BLE001
-        fail(f"浏览器环境安装失败：{e}")
-        return False
+        warn(f"写浏览器启动器失败：{e}")
 
     return True
 
