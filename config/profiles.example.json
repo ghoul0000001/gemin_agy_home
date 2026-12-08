@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "description": "Gemini 账号环境隔离注册表。切换命令请调用 bin/use-gemini.ps1，不要直接改 current。所有账号的 API Key 均不在此维护，由用户单独处理；用户级环境变量 GEMINI_API_KEY 永不改动。",
+  "root": "%USERPROFILE%\\.gemini-profiles",
+  "current": "1",
+  "profiles": [
+    {
+      "id": "1",
+      "alias": "account1",
+      "email": "your-account-1@example.com",
+      "cockpit_account_id": "<在 cockpit_tools 的 current_account.json 里能看到>",
+      "note": "API Key 不纳入本系统",
+      "proxy_group": "GEMINI-1"
+    },
+    {
+      "id": "2",
+      "alias": "account2",
+      "email": "your-account-2@example.com",
+      "cockpit_account_id": "<同上>",
+      "note": "",
+      "proxy_group": "GEMINI-2"
+    }
+  ]
+}

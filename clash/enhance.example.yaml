@@ -1,0 +1,111 @@
+# Profile Enhancement Rules Template for Clash Verge
+#
+# 本文件由 Gemini 多账号隔离系统维护。
+# 前 52 条把 Gemini 链路（登录 + 业务）与 Codex 链路从 🧲 海外AI 里摘出来，
+# 必须排在后面的 GEOSITE,google 等宽规则之前，否则会被它们先命中。
+# 切 Gemini 账号只影响 GEMINI-ACTIVE 指针，Codex 链路的出口不受任何影响。
+
+prepend:
+  # --- Gemini 业务链路 ---
+  - DOMAIN-SUFFIX,gemini.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,gemini.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,gemini.gstatic.com,GEMINI-ACTIVE
+  - DOMAIN,antigravity-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN,antigravity.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,antigravity.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,antigravity-unleash.goog,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,run.app,GEMINI-ACTIVE
+  - DOMAIN,cloudcode-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN,daily-cloudcode-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,cloudaicompanion.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,aicode.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,aida.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,aisandbox-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,geller-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,optimizationguide-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,aistudio.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,ai.studio,GEMINI-ACTIVE
+  - DOMAIN,ai.google.dev,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,makersuite.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,bard.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,notebooklm.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,notebooklm.google,GEMINI-ACTIVE
+  - DOMAIN,notebooklm.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN,notebooklm-pa.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,jules.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,jules.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,labs.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,labs.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,opal.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,opal.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,flow.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,stitch.withgoogle.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,generativeai.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,deepmind.google,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,deepmind.com,GEMINI-ACTIVE
+  # --- Gemini 登录与基础域名（登录与业务必须同一出口，否则 IP 前后不一致）---
+  - DOMAIN,accounts.google.com,GEMINI-ACTIVE
+  - DOMAIN,oauth2.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN,www.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN,play.googleapis.com,GEMINI-ACTIVE
+  - DOMAIN,mtalk.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,googleusercontent.com,GEMINI-ACTIVE
+  - DOMAIN,fonts.gstatic.com,GEMINI-ACTIVE
+  # --- 兜底：把整个 Google 基座拉到当前账号出口，避免登录/静态资源从别的 IP 出去 ---
+  - DOMAIN-SUFFIX,gstatic.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,googleapis.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,google.com,GEMINI-ACTIVE
+  - DOMAIN,apis.google.com,GEMINI-ACTIVE
+  - DOMAIN-SUFFIX,withgoogle.com,GEMINI-ACTIVE
+  # --- Codex / OpenAI 链路：固定出口，不随 Gemini 切号变化 ---
+  - DOMAIN-KEYWORD,openai,CODEX-FIXED
+  - DOMAIN-SUFFIX,chatgpt.com,CODEX-FIXED
+  - DOMAIN,ws.chatgpt.com,CODEX-FIXED
+  - DOMAIN-SUFFIX,oaistatic.com,CODEX-FIXED
+  - DOMAIN-SUFFIX,oaiusercontent.com,CODEX-FIXED
+  - DOMAIN-SUFFIX,ai.com,CODEX-FIXED
+  # --- Fail-Closed 守卫（2026-12-08 新增）---
+  # 下面这些域名在正常情况下已被上面的 GEMINI-ACTIVE 规则先命中，永远不会走到这里，
+  # 所以本段对日常使用零影响。它的作用是：万一上面的 Gemini 规则整段丢失
+  # （增强文件没挂上、订阅更新覆盖、有人误改），Google 流量会在这里被直接阻断，
+  # 而不是落到下面第 GEOSITE,google 的 🧲 海外AI —— 那样会静默换成别的出口。
+  # 宁可连不上，也不串号。
+  - DOMAIN,accounts.google.com,REJECT
+  - DOMAIN-SUFFIX,googleusercontent.com,REJECT
+  - DOMAIN-SUFFIX,gstatic.com,REJECT
+  - DOMAIN-SUFFIX,googleapis.com,REJECT
+  - DOMAIN-SUFFIX,google.com,REJECT
+  - DOMAIN,apis.google.com,REJECT
+  - DOMAIN-SUFFIX,withgoogle.com,REJECT
+  - DOMAIN-SUFFIX,antigravity.google,REJECT
+  - DOMAIN-SUFFIX,antigravity-unleash.goog,REJECT
+  - DOMAIN-SUFFIX,run.app,REJECT
+  - DOMAIN-SUFFIX,ai.studio,REJECT
+  - DOMAIN,ai.google.dev,REJECT
+  - DOMAIN-SUFFIX,deepmind.com,REJECT
+  # --- 以下为原有规则，保持原样 ---
+  - GEOSITE,google,🧲 海外AI
+  - GEOSITE,youtube,🧲 海外AI
+  - DOMAIN-SUFFIX,google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,gstatic.com,🧲 海外AI
+  - DOMAIN-SUFFIX,googleusercontent.com,🧲 海外AI
+  - PROCESS-NAME,MuMuNxDevice.exe,🛫 TAGSS
+  - PROCESS-NAME,MuMuNxMain.exe,🛫 TAGSS
+  - PROCESS-NAME,MuMuNxService.exe,🛫 TAGSS
+  - PROCESS-NAME,MuMuNxSVC.exe,🛫 TAGSS
+  - PROCESS-NAME,MuMuRemoteService.exe,🛫 TAGSS
+  - PROCESS-NAME,MuMuRemoteHealthd.exe,🛫 TAGSS
+  - PROCESS-NAME,MuMuRemoteBackend.exe,🛫 TAGSS
+  - PROCESS-PATH,C:\Program Files\Netease\MuMu\nx_main\CefView\CefViewWing.exe,🛫 TAGSS
+  - PROCESS-PATH,C:\Program Files\Netease\MuMu\nx_device\15.0\shell\CefView\CefViewWing.exe,🛫 TAGSS
+  - PROCESS-PATH,C:\Program Files\Netease\MuMu\nx_main\crashpad_handler.exe,🛫 TAGSS
+  - PROCESS-PATH,C:\Program Files\Netease\MuMu\nx_device\15.0\shell\crashpad_handler.exe,🛫 TAGSS
+  - PROCESS-PATH,C:\Program Files\Netease\MuMu\nx_main\adb.exe,🛫 TAGSS
+
+append: []
+
+delete: []
