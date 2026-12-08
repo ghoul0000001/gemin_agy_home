@@ -1,0 +1,45 @@
+# Profile Enhancement Groups Template for Clash Verge
+#
+# 本文件由 Gemini 多账号隔离系统维护。
+# GEMINI-1..5 是 5 个账号各自的出口组，可在 Verge 界面随时改选节点；
+# GEMINI-ACTIVE 是总开关，由守护进程随 cockpit 切号自动指向 GEMINI-N；
+# CODEX-FIXED 是 Codex 的固定出口，切 Gemini 账号不会碰到它。
+# 用 include-all + exclude-filter 生成成员，不硬编码节点名，机场改名也不会失效。
+
+prepend:
+  - name: GEMINI-1
+    type: select
+    include-all: true
+    exclude-filter: "(?i)GEMINI|CODEX"
+  - name: GEMINI-2
+    type: select
+    include-all: true
+    exclude-filter: "(?i)GEMINI|CODEX"
+  - name: GEMINI-3
+    type: select
+    include-all: true
+    exclude-filter: "(?i)GEMINI|CODEX"
+  - name: GEMINI-4
+    type: select
+    include-all: true
+    exclude-filter: "(?i)GEMINI|CODEX"
+  - name: GEMINI-5
+    type: select
+    include-all: true
+    exclude-filter: "(?i)GEMINI|CODEX"
+  - name: GEMINI-ACTIVE
+    type: select
+    proxies:
+      - GEMINI-1
+      - GEMINI-2
+      - GEMINI-3
+      - GEMINI-4
+      - GEMINI-5
+  - name: CODEX-FIXED
+    type: select
+    include-all: true
+    exclude-filter: "(?i)GEMINI|CODEX"
+
+append: []
+
+delete: []
